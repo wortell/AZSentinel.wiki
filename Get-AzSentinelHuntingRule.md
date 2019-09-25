@@ -5,64 +5,55 @@ online version:
 schema: 2.0.0
 ---
 
-# New-AzAnalytic
+# Get-AzSentinelHuntingRule
 
 ## SYNOPSIS
-Manage Azure Sentinal Alert Rules
+Get Azure Sentinel Hunting rule
 
 ## SYNTAX
 
 ```
-New-AzAnalytic [-Subscription] <String> [-ResourceGroup] <String> [-Workspace] <String>
- [-SettingsFile] <String> [-WhatIf] [-Confirm] [<CommonParameters>]
+Get-AzSentinelHuntingRule [-SubscriptionId <String>] -WorkspaceName <String> [-RuleName <String[]>]
+ [-Filter <String>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
-This function creates Azure Sentinal Alert rules from JSON and YAML config files.
-This way you can manage your Alert rules dynamic from one JSON or multiple YAML files
+With this function you can get the configuration of the Azure Sentinel Hunting rule from Azure Sentinel
 
 ## EXAMPLES
 
 ### EXAMPLE 1
 ```
-New-AzAnalytic -Subscription "" -ResourceGroup "" -Workspace "" -SettingsFile ".\examples\AlertRules.json" -Verbose
+Get-AzSentinelHuntingRule -WorkspaceName "" -RuleName "",""
 ```
 
-Deploy example, this module support Json and Yaml format
+In this example you can get configuration of multiple Hunting rules
+
+### EXAMPLE 2
+```
+Get-AzSentinelHuntingRule -WorkspaceName ""
+```
+
+In this example you can get a list of all the Hunting rules in once
 
 ## PARAMETERS
 
-### -Subscription
-Enter the subscription ID where the Workspace is deployed
+### -SubscriptionId
+Enter the subscription ID, if no subscription ID is provided then current AZContext subscription will be used
 
 ```yaml
 Type: String
 Parameter Sets: (All)
 Aliases:
 
-Required: True
-Position: 1
+Required: False
+Position: Named
 Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
-### -ResourceGroup
-Enter the resourceGroup name where the Workspace is deployed
-
-```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: 2
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Workspace
+### -WorkspaceName
 Enter the Workspace name
 
 ```yaml
@@ -71,22 +62,37 @@ Parameter Sets: (All)
 Aliases:
 
 Required: True
-Position: 3
+Position: Named
 Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
-### -SettingsFile
-Path to the JSON or YAML file for the AlertRules
+### -RuleName
+Enter the name of the Hunting rule name
+
+```yaml
+Type: String[]
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: True (ByValue)
+Accept wildcard characters: False
+```
+
+### -Filter
+{{ Fill Filter Description }}
 
 ```yaml
 Type: String
 Parameter Sets: (All)
 Aliases:
 
-Required: True
-Position: 4
+Required: False
+Position: Named
 Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False
