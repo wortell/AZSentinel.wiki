@@ -13,11 +13,15 @@ Create Azure Sentinal Alert Rules
 ## SYNTAX
 
 ```
-New-AzSentinelAlertRule [-SubscriptionId <String>] -WorkspaceName <String> -DisplayName <String>
- -Description <String> -Severity <Severity> -Enabled <Boolean> -Query <String> -QueryFrequency <String>
- [-QueryPeriod <String>] -TriggerOperator <TriggerOperator> -TriggerThreshold <Int32>
- -SuppressionDuration <String> -SuppressionEnabled <Boolean> -Tactics <Tactics[]> [-WhatIf] [-Confirm]
- [<CommonParameters>]
+New-AzSentinelAlertRule [-SubscriptionId <String>] -WorkspaceName <String> [-Kind <Kind>]
+ [-DisplayName <String>] [-Description <String>] [-Severity <Severity>] [-Enabled <Boolean>] [-Query <String>]
+ [-QueryFrequency <String>] [-QueryPeriod <String>] [-TriggerOperator <TriggerOperator>]
+ [-TriggerThreshold <Int32>] [-SuppressionDuration <String>] [-SuppressionEnabled <Boolean>]
+ [-Tactics <String[]>] [-PlaybookName <String[]>] [-CreateIncident <Boolean>]
+ [-GroupingConfigurationEnabled <Boolean>] [-ReopenClosedIncident <Boolean>] [-LookbackDuration <String>]
+ [-EntitiesMatchingMethod <MatchingMethod>] [-GroupByEntities <String[]>] [-AggregationKind <String>]
+ [-AlertRuleTemplateName <String>] [-ProductFilter <String>] [-SeveritiesFilter <String>]
+ [-DisplayNamesFilter <String>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -27,10 +31,27 @@ Use this function creates Azure Sentinal Alert rules from provided CMDLET
 
 ### EXAMPLE 1
 ```
-New-AzSentinelAlertRule -WorkspaceName "" -DisplayName "" -Description "" -Severity "" -Enabled  -Query '' -QueryFrequency ""  -QueryPeriod "" -TriggerOperator "" -TriggerThreshold  -SuppressionDuration "" -SuppressionEnabled $false -Tactics @("","")
+New-AzSentinelAlertRule -WorkspaceName "" -DisplayName "" -Description "" -Severity -Enabled $true -Query '' -QueryFrequency "" -QueryPeriod "" -TriggerOperator -TriggerThreshold  -SuppressionDuration "" -SuppressionEnabled $false -Tactics @("","") -PlaybookName ""
+Example on how to create a scheduled rule
 ```
 
-In this example you create a new Alert rule by defining the rule properties from CMDLET
+### EXAMPLE 2
+```
+New-AzSentinelAlertRule -WorkspaceName "" -Kind Fusion -DisplayName "Advanced Multistage Attack Detection" -Enabled $true -AlertRuleTemplateName "f71aba3d-28fb-450b-b192-4e76a83015c8"
+Example on how to create a Fusion rule
+```
+
+### EXAMPLE 3
+```
+New-AzSentinelAlertRule -WorkspaceName "" -Kind MLBehaviorAnalytics -DisplayName "(Preview) Anomalous SSH Login Detection" -Enabled $true -AlertRuleTemplateName "fa118b98-de46-4e94-87f9-8e6d5060b60b"
+Example on how to create a MLBehaviorAnalytics rule
+```
+
+### EXAMPLE 4
+```
+New-AzSentinelAlertRule -WorkspaceName "" -Kind MicrosoftSecurityIncidentCreation -DisplayName "" -Description "" -Enabled $true -ProductFilter "" -SeveritiesFilter "","" -DisplayNamesFilter ""
+Example on how to create a MicrosoftSecurityIncidentCreation rule
+```
 
 ## PARAMETERS
 
@@ -64,15 +85,31 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
+### -Kind
+The alert rule kind
+
+```yaml
+Type: Kind
+Parameter Sets: (All)
+Aliases:
+Accepted values: Scheduled, Fusion, MLBehaviorAnalytics, MicrosoftSecurityIncidentCreation
+
+Required: False
+Position: Named
+Default value: Scheduled
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
 ### -DisplayName
-Enter the Display name for the Alert rule
+The display name for alerts created by this alert rule.
 
 ```yaml
 Type: String
 Parameter Sets: (All)
 Aliases:
 
-Required: True
+Required: False
 Position: Named
 Default value: None
 Accept pipeline input: False
@@ -80,14 +117,14 @@ Accept wildcard characters: False
 ```
 
 ### -Description
-Enter the Description for the Alert rule
+The description of the alert rule.
 
 ```yaml
 Type: String
 Parameter Sets: (All)
 Aliases:
 
-Required: True
+Required: False
 Position: Named
 Default value: None
 Accept pipeline input: False
@@ -103,7 +140,7 @@ Parameter Sets: (All)
 Aliases:
 Accepted values: Medium, High, Low, Informational
 
-Required: True
+Required: False
 Position: Named
 Default value: None
 Accept pipeline input: False
@@ -111,14 +148,14 @@ Accept wildcard characters: False
 ```
 
 ### -Enabled
-Set $true to enable the Alert Rule or $false to disable Alert Rule
+Determines whether this alert rule is enabled or disabled.
 
 ```yaml
 Type: Boolean
 Parameter Sets: (All)
 Aliases:
 
-Required: True
+Required: False
 Position: Named
 Default value: False
 Accept pipeline input: False
@@ -126,14 +163,14 @@ Accept wildcard characters: False
 ```
 
 ### -Query
-Enter the Query that you want to use
+The query that creates alerts for this rule.
 
 ```yaml
 Type: String
 Parameter Sets: (All)
 Aliases:
 
-Required: True
+Required: False
 Position: Named
 Default value: None
 Accept pipeline input: False
@@ -141,14 +178,14 @@ Accept wildcard characters: False
 ```
 
 ### -QueryFrequency
-Enter the query frequency, example: 5H or 5M (H stands for Hour and M stands for Minute)
+Enter the query frequency, example: 5H, 5M, 5D (H stands for Hour, M stands for Minute and D stands for Day)
 
 ```yaml
 Type: String
 Parameter Sets: (All)
 Aliases:
 
-Required: True
+Required: False
 Position: Named
 Default value: None
 Accept pipeline input: False
@@ -156,7 +193,7 @@ Accept wildcard characters: False
 ```
 
 ### -QueryPeriod
-Enter the quury period, exmaple: 5H or 5M (H stands for Hour and M stands for Minute)
+Enter the query period, exmaple: 5H, 5M, 5D (H stands for Hour, M stands for Minute and D stands for Day)
 
 ```yaml
 Type: String
@@ -177,9 +214,9 @@ Select the triggert Operator, valid values are: "GreaterThan", "FewerThan", "Equ
 Type: TriggerOperator
 Parameter Sets: (All)
 Aliases:
-Accepted values: GreaterThan, FewerThan, EqualTo, NotEqualTo
+Accepted values: GreaterThan, LessThan, Equal, NotEqual, gt, lt, eq, ne
 
-Required: True
+Required: False
 Position: Named
 Default value: None
 Accept pipeline input: False
@@ -194,7 +231,7 @@ Type: Int32
 Parameter Sets: (All)
 Aliases:
 
-Required: True
+Required: False
 Position: Named
 Default value: 0
 Accept pipeline input: False
@@ -202,14 +239,14 @@ Accept wildcard characters: False
 ```
 
 ### -SuppressionDuration
-Enter the suppression duration, example: 5H or 5M (H stands for Hour and M stands for Minute)
+Enter the suppression duration, example: 5H, 5M, 5D (H stands for Hour, M stands for Minute and D stands for Day)
 
 ```yaml
 Type: String
 Parameter Sets: (All)
 Aliases:
 
-Required: True
+Required: False
 Position: Named
 Default value: None
 Accept pipeline input: False
@@ -224,7 +261,7 @@ Type: Boolean
 Parameter Sets: (All)
 Aliases:
 
-Required: True
+Required: False
 Position: Named
 Default value: False
 Accept pipeline input: False
@@ -235,12 +272,192 @@ Accept wildcard characters: False
 Enter the Tactics, valid values: "InitialAccess", "Persistence", "Execution", "PrivilegeEscalation", "DefenseEvasion", "CredentialAccess", "LateralMovement", "Discovery", "Collection", "Exfiltration", "CommandAndControl", "Impact"
 
 ```yaml
-Type: Tactics[]
+Type: String[]
 Parameter Sets: (All)
 Aliases:
-Accepted values: InitialAccess, Persistence, Execution, PrivilegeEscalation, DefenseEvasion, CredentialAccess, LateralMovement, Discovery, Collection, Exfiltration, CommandAndControl, Impact
 
-Required: True
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -PlaybookName
+Enter the Logic App name that you want to configure as playbook trigger
+
+```yaml
+Type: String[]
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -CreateIncident
+Create incidents from alerts triggered by this analytics rule
+
+```yaml
+Type: Boolean
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: False
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -GroupingConfigurationEnabled
+Group related alerts, triggered by this analytics rule, into incidents
+
+```yaml
+Type: Boolean
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: False
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -ReopenClosedIncident
+Re-open closed matching incidents
+
+```yaml
+Type: Boolean
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: False
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -LookbackDuration
+Limit the group to alerts created within the selected time frame
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -EntitiesMatchingMethod
+Group alerts triggered by this analytics rule into a single incident by
+
+```yaml
+Type: MatchingMethod
+Parameter Sets: (All)
+Aliases:
+Accepted values: All, None, Custom
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -GroupByEntities
+Grouping alerts into a single incident if the selected entities match:
+
+```yaml
+Type: String[]
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -AggregationKind
+Configure how rule query results are grouped into alerts
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -AlertRuleTemplateName
+The Name of the alert rule template used to create this rule
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -ProductFilter
+The alerts' productName on which the cases will be generated
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -SeveritiesFilter
+The alerts' severities on which the cases will be generated
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -DisplayNamesFilter
+The alerts' displayNames on which the cases will be generated
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
 Position: Named
 Default value: None
 Accept pipeline input: False
