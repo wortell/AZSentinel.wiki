@@ -39,7 +39,7 @@ See [docs](https://github.com/wortell/AzSentinel/tree/master/docs) folder for do
 
 To create a Azure Sentinel Rule, use the following JSON format.
 
-### Roor schema
+### Root schema
 ```JSON
 {
   "Scheduled": [
@@ -63,6 +63,7 @@ To create a Azure Sentinel Rule, use the following JSON format.
   {
     "displayName": "string",
     "description": "string",
+    "AlertRuleTemplateName": "string",
     "severity": "High",
     "enabled": true,
     "query": "SecurityEvent | where EventID == \"4688\" | where CommandLine contains \"-noni -ep bypass $\"",
@@ -79,18 +80,21 @@ To create a Azure Sentinel Rule, use the following JSON format.
     ],
     "playbookName": "string",
     "aggregationKind": "string",
-    "createIncident": true,
-    "groupingConfiguration": {
-      "GroupingConfigurationEnabled": true,
-      "reopenClosedIncident": true,
-      "lookbackDuration": "PT6H",
-      "entitiesMatchingMethod": "string",
-      "groupByEntities": [
-        "Account",
-        "Ip",
-        "Host",
-        "Url"
-      ]
+    "incidentConfiguration": {
+      "createIncident": true,
+      "groupingConfiguration": {
+        "GroupingConfigurationEnabled": true,
+        "reopenClosedIncident": true,
+        "lookbackDuration": "PT6H",
+        "entitiesMatchingMethod": "string",
+        "groupByEntities": [
+          "Account",
+          "Ip",
+          "Host",
+          "Url",
+          "FileHash"
+        ]
+      }
     }
   }
 ```
@@ -99,29 +103,29 @@ To create a Azure Sentinel Rule, use the following JSON format.
 
 The following tables describe the values you need to set in the schema.
 
-| Name                         | Type   | Required | Allowed Values                                                                                                                                                      | Example                                                                                           |
-| ---------------------------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| displayName                  | string | true     | *                                                                                                                                                                   | DisplayName                                                                                       |
-| description                  | string | true     | *                                                                                                                                                                   | Description                                                                                       |
-| severity                     | string | true     | Medium, High, Low, Informational                                                                                                                                    | Medium                                                                                            |
-| enabled                      | bool   | true     | true, false                                                                                                                                                         | true                                                                                              |
-| query                        | string | true     | special character need to be escaped by \                                                                                                                           | SecurityEvent \| where EventID == \"4688\" \| where CommandLine contains \\"-noni -ep bypass $\\" |
-| queryFrequency               | string | true     | Value must be between 5 minutes and 24 hours                                                                                                                        | 30M                                                                                               |
-| queryPeriod                  | string | true     | Value must be between 5 minutes and 14 days                                                                                                                         | 6H                                                                                                |
-| triggerOperator              | string | true     | GreaterThan, FewerThan, EqualTo, NotEqualTo                                                                                                                         | GreaterThan                                                                                       |
-| triggerThreshold             | int    | true     | The value must be between 0 and 10000                                                                                                                               | 5                                                                                                 |
-| suppressionDuration          | string | true     | Value must be greater than 5 minutes                                                                                                                                | 1D                                                                                                |
-| suppressionEnabled           | bool   | true     | true, false                                                                                                                                                         | true                                                                                              |
-| tactics                      | array  | true     | InitialAccess, Persistence,Execution,PrivilegeEscalation,DefenseEvasion,CredentialAccess,LateralMovement,Discovery,Collection,Exfiltration,CommandAndControl,Impact | true                                                                                              |
-| playbookName                 | string | false    | Enter the Logic App name that you want to configure as playbook trigger                                                                                             | LogicApp01                                                                                        |
-| aggregationKind              | string | false    | SingleAlert, AlertPerRow                                                                                                                                            | SingleAlert                                                                                       |
-| createIncident               | bool   | false    | true, false                                                                                                                                                         | true                                                                                              |
-| GroupingConfigurationEnabled | bool   | false    | true, false                                                                                                                                                         | true                                                                                              |
-| reopenClosedIncident         | bool   | false    | true, false                                                                                                                                                         | true                                                                                              |
-| lookbackDuration             | string | false    | Value must be between 5 minutes and 24 hours.                                                                                                                       | PT6H                                                                                              |
-| entitiesMatchingMethod       | string | false    | All, None, Custom                                                                                                                                                   | All                                                                                               |
-| groupByEntities              | string | false    | Account, Ip, Host, Url                                                                                                                                              | Account                                                                                           |
-
+| Name                         | Type   | Required | Allowed Values                                                                                                                                                      | Example                                                                                                                    |
+| ---------------------------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| displayName                  | string | true     | *                                                                                                                                                                   | DisplayName                                                                                                                |
+| description                  | string | true     | *                                                                                                                                                                   | Description                                                                                                                |
+| severity                     | string | true     | Medium, High, Low, Informational                                                                                                                                    | Medium                                                                                                                     |
+| enabled                      | bool   | true     | true, false                                                                                                                                                         | true                                                                                                                       |
+| query                        | string | true     | special character need to be escaped by \                                                                                                                           | SecurityEvent \| where EventID == \"4688\" \| where CommandLine contains \\"-noni -ep bypass $\\"                          |
+| queryFrequency               | string | true     | Value must be between 5 minutes and 24 hours                                                                                                                        | 30M                                                                                                                        |
+| queryPeriod                  | string | true     | Value must be between 5 minutes and 14 days                                                                                                                         | 6H                                                                                                                         |
+| triggerOperator              | string | true     | GreaterThan, FewerThan, EqualTo, NotEqualTo                                                                                                                         | GreaterThan                                                                                                                |
+| triggerThreshold             | int    | true     | The value must be between 0 and 10000                                                                                                                               | 5                                                                                                                          |
+| suppressionDuration          | string | true     | Value must be greater than 5 minutes                                                                                                                                | 1D                                                                                                                         |
+| suppressionEnabled           | bool   | true     | true, false                                                                                                                                                         | true                                                                                                                       |
+| tactics                      | array  | true     | InitialAccess, Persistence,Execution,PrivilegeEscalation,DefenseEvasion,CredentialAccess,LateralMovement,Discovery,Collection,Exfiltration,CommandAndControl,Impact | true                                                                                                                       |
+| playbookName                 | string | false    | Enter the Logic App name or Resource ID                                                                                                                             | LogicApp01 / /subscriptions/SUBSCRIPTIONID/resourceGroups/RESOURCEGROUPNAME/providers/Microsoft.Logic/workflows/playbook02 |
+| aggregationKind              | string | false    | SingleAlert, AlertPerRow                                                                                                                                            | SingleAlert                                                                                                                |
+| createIncident               | bool   | false    | true, false                                                                                                                                                         | true                                                                                                                       |
+| GroupingConfigurationEnabled | bool   | false    | true, false                                                                                                                                                         | true                                                                                                                       |
+| reopenClosedIncident         | bool   | false    | true, false                                                                                                                                                         | true                                                                                                                       |
+| lookbackDuration             | string | false    | Value must be between 5 minutes and 24 hours.                                                                                                                       | PT6H                                                                                                                       |
+| entitiesMatchingMethod       | string | false    | All, None, Custom                                                                                                                                                   | All                                                                                                                        |
+| groupByEntities              | string | false    | Account, Ip, Host, Url, FileHash                                                                                                                                | Account                                                                                                                    |
+| AlertRuleTemplateName | string | false | Name of the alert rule template | 826bb2f8-7894-4785-9a6b-a8a855d8366f |
 
 ### Fusion rule
 ```JSON
@@ -197,7 +201,6 @@ The following tables describe the values you need to set in the schema.
 |                    |        |          |                   |                                                                                              |
 
 
-
 ## Find us
 
 * [GitHub](https://github.com/wortell/AZSentinel)
@@ -209,13 +212,11 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) for details on our code of conduc
 
 ## Contributors
 
-* A big thank you goes out to [@bgelens](https://github.com/bgelens) and [@MauRiEEZZZ](https://github.com/MauRiEEZZZ) for their contributions!
+* A big thank you goes out to all the [contributors](https://github.com/wortell/AzSentinel/contributors) for their contributions!
 
 ## Authors
 
 * **Pouyan Khabazi** - *Developer and Maintainer* - [GitHub](https://github.com/pkhabazi) / [Blog](https://pkm-technology.com)
-
-See also the list of [contributors](https://github.com/wortell/AzSentinel/contributors) who participated in this project.
 
 ## Versioning
 
